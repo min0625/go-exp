@@ -8,18 +8,46 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Install mise
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5.6.2
+
+      - name: Cache Go modules and build
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-${{ runner.os }}-
+
+      - name: Cache golangci-lint
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-${{ runner.os }}-${{ hashFiles('mise.toml', '.golangci.yaml') }}
+          restore-keys: golangci-lint-${{ runner.os }}-
+
+      - name: Cache prek hook environments
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/prek
+          key: prek-${{ runner.os }}-${{ hashFiles('mise.toml', '.pre-commit-config.yaml') }}
+          restore-keys: prek-${{ runner.os }}-
 
       - name: Download Go dependencies
         run: go mod download

@@ -25,5 +25,9 @@ go.work.sum
 .env
 
 # Local configuration files
-.local
 *.local.*
+*.local/
+*.local
+
+# coverage output
+coverage.html

@@ -21,7 +21,8 @@ Design principles from the repository:
 
 ## Environment and Setup
 
-- Required Go version: `1.25.7` (from `go.mod`)
+- Minimum Go version: see the `go` directive in `go.mod`
+- Tool versions (Go toolchain, golangci-lint, prek) are pinned in `mise.toml`; run `mise install`
 - Module path: `github.com/min0625/go-exp`
 
 Initial setup:
@@ -37,14 +38,24 @@ Use Makefile targets as the canonical workflow:
 
 ```bash
 make lint  # run golangci-lint checks
-make test  # go test -v -race -failfast ./...
-make check # lint + test
+make test  # go test -race -failfast ./...
+make cover # tests with coverage (coverage.out)
+make check # every prek hook (check-tidy + lint + test included)
 ```
 
 Notes:
 
 - `make lint` and `make test` are validated and runnable in this repository.
 - `make fix` applies auto-fixes from golangci-lint where available.
+- `lint`/`fix` only report files changed since `NEW_FROM_REV` (default `HEAD`, so uncommitted changes only). This is deliberate: a stricter lint config must not force fixing old code at once. To lint every file, run `make lint NEW_FROM_REV=`.
+
+### Git Hooks
+
+[prek](https://prek.j178.dev/) runs the hooks in `.pre-commit-config.yaml`, including `lint` and `test`, on every commit.
+
+- Install them with `prek install --allow-missing-config` (the devcontainer does this).
+- A hook must never call `make check`, because that runs prek again.
+- Do not edit files until a commit finishes: prek takes unstaged edits out of the working tree while hooks run.
 
 ## Testing Instructions
 
@@ -57,7 +68,7 @@ make test
 Direct equivalent:
 
 ```bash
-go test -v -race -failfast ./...
+go test -race -failfast ./...
 ```
 
 Current test layout:
@@ -72,26 +83,31 @@ When changing behavior, add or update tests in the affected package.
 Lint/format configuration is in `.golangci.yaml`.
 
 - The repo uses golangci-lint v2-style config (`version: "2"`).
-- Formatters include: `gofmt`, `gofumpt`, `goimports`, `gci`, `golines`.
+- Formatters include: `gofumpt`, `goimports`, `gci`, `golines`.
 - Enabled linters include `govet`, `staticcheck`, `gosec`, `errcheck`, and others.
 
 Important guardrails:
 
-- Avoid non-standard replacements blocked by `depguard` (for example `github.com/pkg/errors`, `golang.org/x/exp/slices`).
+- Avoid modules blocked by `gomodguard_v2` (for example `github.com/pkg/errors`).
+- `//nolint` directives must name the linter and explain why.
 - Follow stdlib-first approach documented in README and lint policy.
-- Use `any` instead of `interface{}` (enforced in formatter rewrite rules).
+- Use `any` instead of `interface{}` (enforced by `modernize`).
 
 ## CI and Pull Requests
 
 GitHub Actions workflows:
 
-- `.github/workflows/go.yml`: lint + test on pull requests
+- `.github/workflows/pr-check.yml`: `make check` on pull requests
+- `.github/workflows/coverage.yml`: `make cover` and Codecov upload on pull requests, `main` and `v*` tags (needs the `CODECOV_TOKEN` secret)
 - `.github/workflows/codeql.yml`: CodeQL analysis for Go
+- `.github/workflows/verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`
 
-Before opening or updating a PR, run:
+After changing any `uses:`, run `gh actions-lock` and commit `.github/workflows/actions.lock`; never edit that file by hand.
+
+If the git hooks ran on every commit, nothing more is needed before a PR. Otherwise (hooks not installed, `--no-verify`, or a rebase, which skips them), run the same check as CI:
 
 ```bash
-make check
+make check NEW_FROM_REV=origin/main
 ```
 
 Minimum expectation for agent-generated changes:
