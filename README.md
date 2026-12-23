@@ -1,6 +1,7 @@
 # go-exp
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/min0625/go-exp.svg)](https://pkg.go.dev/github.com/min0625/go-exp)
+[![codecov](https://codecov.io/gh/min0625/go-exp/branch/main/graph/badge.svg)](https://codecov.io/gh/min0625/go-exp)
 
 Small, experimental helpers for Go that lean on generics to reduce boilerplate without piling on dependencies.
 
@@ -49,7 +50,8 @@ attr := slog.Any("key", slogx.FuncValuer(func() slog.Value { return slog.StringV
 Requires Go 1.25 or newer.
 
 ```sh
-make test   # go test -v -race -failfast ./...
-make lint   # run golangci-lint
-make check  # lint + test
+make test   # go test -race -failfast ./...
+make lint   # run golangci-lint on files changed since HEAD
+make cover  # tests with a coverage report
+make check  # every prek hook (check-tidy + lint + test included)
 ```
