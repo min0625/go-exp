@@ -5,7 +5,8 @@ import (
 	"math/rand/v2"
 )
 
-// PickOne returns a random element from the given slice.
+// PickOne returns a random element from the given slice. It panics if the slice is empty.
+// The choice is not cryptographically secure.
 func PickOne[T any](items []T) T {
 	//nolint:gosec // G404 For non-cryptographic purposes, math/rand is sufficient
 	return items[rand.IntN(len(items))]

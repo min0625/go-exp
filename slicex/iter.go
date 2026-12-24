@@ -8,7 +8,7 @@ import (
 )
 
 // Map applies the mapper function to each element of the input slice
-// and returns a new slice containing the results.
+// and returns a new slice containing the results. The result is never nil.
 func Map[T, V any](input []T, mapper func(T) V) []V {
 	in := slices.Values(input)
 
@@ -16,10 +16,11 @@ func Map[T, V any](input []T, mapper func(T) V) []V {
 		return mapper(t)
 	})
 
-	return slices.AppendSeq(make([]V, 0, cap(input)), out)
+	return slices.AppendSeq(make([]V, 0, len(input)), out)
 }
 
 // Filter returns a new slice containing only the elements that satisfy the filter function.
+// The result is nil if no element does.
 func Filter[T any](input []T, filter func(T) bool) []T {
 	in := slices.Values(input)
 

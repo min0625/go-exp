@@ -10,7 +10,7 @@ func FirstOr[S ~[]T, T any](slice S, defaultValue T) T {
 	return slice[0]
 }
 
-// Last returns the last element of the slice.
+// Last returns the last element of the slice. It panics if the slice is empty; use [LastOr] to avoid that.
 func Last[S ~[]T, T any](slice S) T {
 	return slice[len(slice)-1]
 }

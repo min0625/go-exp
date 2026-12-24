@@ -67,6 +67,7 @@ go test -race -failfast ./...
 Current test layout:
 
 - Every subpackage has example tests in `example_*_test.go`, in the external `<pkg>_test` package.
+- Edge cases (nil and empty input, early stop, panics) go in `*_test.go` next to the file they test, in the same external package.
 - The root package is documentation only and has no tests.
 
 When changing behavior, add or update tests in the affected package.
