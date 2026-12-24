@@ -101,7 +101,7 @@ After changing any `uses:`, run `gh actions-lock` (install it once with `gh exte
 
 Dependabot (`.github/dependabot.yml`) opens monthly pull requests for action updates and updates `actions.lock` in the same pull request.
 
-It also updates hook revisions in `.pre-commit-config.yaml`. Pin each remote hook to a commit SHA with a `# frozen: <tag>` comment, because tags can be moved; `prek update` writes both (`update.freeze` is set).
+It also updates the devcontainer features (with `devcontainer-lock.json`) and hook revisions in `.pre-commit-config.yaml`. Pin each remote hook to a commit SHA with a `# frozen: <tag>` comment, because tags can be moved; `prek update` writes both (`update.freeze` is set).
 
 Before opening or updating a PR, run the same check as CI, even if the git hooks passed. The hooks lint only the files changed in each commit; CI lints every file changed in the PR.
 
