@@ -21,7 +21,7 @@ Design principles from the repository:
 
 ## Environment and Setup
 
-- Minimum Go version: see the `go` directive in `go.mod`. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
+- Minimum Go version: see the `go` directive in `go.mod`. Raise it only when the code needs a newer Go, because users must follow; it does not track the toolchain. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
 - Tool versions (Go toolchain, golangci-lint, prek) are pinned in `mise.toml`; run `mise install`
 - `mise.lock` holds the checksums. To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades are manual.
 - Module path: `github.com/min0625/go-exp`
