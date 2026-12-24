@@ -7,7 +7,7 @@ go-exp is a small, experimental collection of generic helpers for Go.
 - Root package: `goexp` (documentation-only package declaration in `doc.go`)
 - Subpackages:
   - `errorx`: error helpers
-  - `iterx`: iterator helpers (`iter.Seq`)
+  - `iterx`: iterator helpers (`iter.Seq`, `iter.Seq2`)
   - `ptr`: pointer helpers
   - `slicex`: slice helpers, composes `iterx`
   - `slogx`: `log/slog` helpers
@@ -21,7 +21,7 @@ Design principles from the repository:
 
 ## Environment and Setup
 
-- Minimum Go version: see the `go` directive in `go.mod`
+- Minimum Go version: see the `go` directive in `go.mod`. Raise it only when the code needs a newer Go, because users must follow; it does not track the toolchain. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
 - Tool versions (Go toolchain, golangci-lint, prek) are pinned in `mise.toml`; run `mise install`
 - `mise.lock` holds the checksums. To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades are manual.
 - Module path: `github.com/min0625/go-exp`
@@ -35,6 +35,7 @@ make lint  # run golangci-lint checks
 make test  # go test -race -failfast ./...
 make cover # tests with coverage (coverage.out)
 make check # every prek hook (check-tidy + lint + test included)
+make test-min-go # make test with the oldest Go version that go.mod allows
 ```
 
 Notes:
@@ -67,6 +68,7 @@ go test -race -failfast ./...
 Current test layout:
 
 - Every subpackage has example tests in `example_*_test.go`, in the external `<pkg>_test` package.
+- Edge cases (nil and empty input, early stop, panics) go in `*_test.go` next to the file they test, in the same external package.
 - The root package is documentation only and has no tests.
 
 When changing behavior, add or update tests in the affected package.
@@ -90,7 +92,7 @@ Important guardrails:
 
 GitHub Actions workflows:
 
-- `.github/workflows/pr-check.yml`: `make check` on pull requests
+- `.github/workflows/pr-check.yml`: `make check` and `make test-min-go` on pull requests
 - `.github/workflows/coverage.yml`: `make cover` and Codecov upload on pull requests, `main` and `v*` tags (needs the `CODECOV_TOKEN` secret)
 - `.github/workflows/codeql.yml`: CodeQL analysis for Go and the workflow files
 - `.github/workflows/verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`
@@ -99,7 +101,7 @@ After changing any `uses:`, run `gh actions-lock` (install it once with `gh exte
 
 Dependabot (`.github/dependabot.yml`) opens monthly pull requests for action updates and updates `actions.lock` in the same pull request.
 
-It also updates hook revisions in `.pre-commit-config.yaml`. Pin each remote hook to a commit SHA with a `# frozen: <tag>` comment, because tags can be moved; `prek update` writes both (`update.freeze` is set).
+It also updates the devcontainer features (with `devcontainer-lock.json`) and hook revisions in `.pre-commit-config.yaml`. Pin each remote hook to a commit SHA with a `# frozen: <tag>` comment, because tags can be moved; `prek update` writes both (`update.freeze` is set).
 
 Before opening or updating a PR, run the same check as CI, even if the git hooks passed. The hooks lint only the files changed in each commit; CI lints every file changed in the PR.
 

@@ -14,6 +14,11 @@ lint:
 test:
 	go test -race -failfast ./...
 
+# Tests with the oldest Go version that go.mod allows. Go downloads it if needed.
+.PHONY: test-min-go
+test-min-go:
+	GOTOOLCHAIN=go$$(awk '$$1 == "go" { print $$2 }' go.mod) $(MAKE) test
+
 .PHONY: cover
 cover:
 	go test -race -covermode=atomic -coverprofile=coverage.out ./...

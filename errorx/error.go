@@ -3,8 +3,11 @@ package errorx
 
 import "errors"
 
-// AsType finds the first error in err's chain that matches target, and if so, sets
-// target to that error value and returns true. Otherwise, it returns false.
+// AsType finds the first error in err's tree that matches the type E, and if one is
+// found, returns that error value and true. Otherwise, it returns the zero value of E
+// and false.
+//
+// With Go 1.26 or newer, prefer the equivalent errors.AsType.
 func AsType[E error](err error) (E, bool) {
 	var e E
 

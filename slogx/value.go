@@ -6,6 +6,9 @@ import (
 )
 
 // FuncValuer wraps a function that returns slog.Value into slog.LogValuer.
+//
+// A handler calls f only when it processes the record, so f does not run for a disabled
+// level. The result is not cached: f runs each time the value is resolved.
 func FuncValuer(f func() slog.Value) slog.LogValuer {
 	return funcValuer(f)
 }

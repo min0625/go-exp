@@ -15,12 +15,12 @@ go get github.com/min0625/go-exp
 
 | Package | Description |
 |---------|-------------|
-| [`errorx`](https://pkg.go.dev/github.com/min0625/go-exp/errorx) | Error handling helpers — generic `AsType`, `Unwrapper`, `MultiUnwrapper` |
-| [`iterx`](https://pkg.go.dev/github.com/min0625/go-exp/iterx) | `iter.Seq` helpers — `Map`, `Filter` |
+| [`errorx`](https://pkg.go.dev/github.com/min0625/go-exp/errorx) | Error handling helpers — `AsType`, `All`, `Unwrapper`, `MultiUnwrapper` |
+| [`iterx`](https://pkg.go.dev/github.com/min0625/go-exp/iterx) | `iter.Seq` and `iter.Seq2` helpers — `Map`, `Map2`, `Filter`, `Filter2`, `Take` |
 | [`ptr`](https://pkg.go.dev/github.com/min0625/go-exp/ptr) | Pointer helpers — `New`, `Value`, `ValueOr`, `Clone` |
-| [`slicex`](https://pkg.go.dev/github.com/min0625/go-exp/slicex) | Slice helpers — `Map`, `Filter`, `FirstOr`, `Last`, `LastOr` |
+| [`slicex`](https://pkg.go.dev/github.com/min0625/go-exp/slicex) | Slice helpers — `Map`, `Filter`, `First`, `FirstOr`, `Last`, `LastOr` |
 | [`slogx`](https://pkg.go.dev/github.com/min0625/go-exp/slogx) | `log/slog` helpers — `FuncValuer` |
-| [`util`](https://pkg.go.dev/github.com/min0625/go-exp/util) | Miscellaneous utilities — `PickOne` |
+| [`util`](https://pkg.go.dev/github.com/min0625/go-exp/util) | Miscellaneous utilities — `PickOne`, `PickOneOr` |
 
 ## Examples
 
@@ -34,6 +34,12 @@ evens := slicex.Filter([]int{1, 2, 3, 4}, func(n int) bool { return n%2 == 0 }) 
 
 // errorx: type-safe error unwrapping
 if e, ok := errorx.AsType[*MyError](err); ok { ... }
+
+// errorx: visit every error in a tree, including errors.Join branches
+for e := range errorx.All(err) { ... }
+
+// iterx: filter a map
+inStock := maps.Collect(iterx.Filter2(maps.All(stock), func(_ string, n int) bool { return n > 0 }))
 
 // slogx: lazy log value evaluation
 attr := slog.Any("key", slogx.FuncValuer(func() slog.Value { return slog.StringValue(compute()) }))
@@ -54,4 +60,6 @@ make test   # go test -race -failfast ./...
 make lint   # run golangci-lint on files changed since HEAD
 make cover  # tests with a coverage report
 make check  # every prek hook (check-tidy + lint + test included)
+
+make test-min-go  # make test with the oldest supported Go version
 ```
