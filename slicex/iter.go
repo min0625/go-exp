@@ -20,8 +20,8 @@ func Map[T, V any](input []T, mapper func(T) V) []V {
 }
 
 // Filter returns a new slice containing only the elements that satisfy the filter function.
-// The result is nil if no element does.
-func Filter[T any](input []T, filter func(T) bool) []T {
+// It has the same type as the input, and is nil if no element satisfies the function.
+func Filter[S ~[]T, T any](input S, filter func(T) bool) S {
 	in := slices.Values(input)
 
 	out := iterx.Filter(in, func(t T) bool {

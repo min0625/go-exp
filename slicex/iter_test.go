@@ -62,3 +62,24 @@ func TestFilter_keepsInput(t *testing.T) {
 		t.Errorf("input after Filter() = %v, want %v", input, want)
 	}
 }
+
+type numbers []int
+
+func (n numbers) sum() int {
+	total := 0
+	for _, v := range n {
+		total += v
+	}
+
+	return total
+}
+
+// The result must have the type of the input, so that its methods can be called.
+func TestFilter_keepsType(t *testing.T) {
+	t.Parallel()
+
+	got := slicex.Filter(numbers{1, 2, 3, 4}, func(n int) bool { return n%2 == 0 }).sum()
+	if got != 6 {
+		t.Errorf("sum of Filter() = %d, want 6", got)
+	}
+}
