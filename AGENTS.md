@@ -7,7 +7,7 @@ go-exp is a small, experimental collection of generic helpers for Go.
 - Root package: `goexp` (documentation-only package declaration in `doc.go`)
 - Subpackages:
   - `errorx`: error helpers
-  - `iterx`: iterator helpers (`iter.Seq`)
+  - `iterx`: iterator helpers (`iter.Seq`, `iter.Seq2`)
   - `ptr`: pointer helpers
   - `slicex`: slice helpers, composes `iterx`
   - `slogx`: `log/slog` helpers
