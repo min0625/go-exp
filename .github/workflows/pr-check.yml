@@ -44,3 +44,19 @@ jobs:
 
       - name: Run check
         run: make check NEW_FROM_REV=origin/${{ github.base_ref }}
+
+  min-go:
+    name: Minimum Go version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          install_args: go
+
+      - name: Run tests
+        run: make test-min-go

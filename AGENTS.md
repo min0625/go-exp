@@ -21,7 +21,7 @@ Design principles from the repository:
 
 ## Environment and Setup
 
-- Minimum Go version: see the `go` directive in `go.mod`
+- Minimum Go version: see the `go` directive in `go.mod`. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
 - Tool versions (Go toolchain, golangci-lint, prek) are pinned in `mise.toml`; run `mise install`
 - `mise.lock` holds the checksums. To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades are manual.
 - Module path: `github.com/min0625/go-exp`
@@ -35,6 +35,7 @@ make lint  # run golangci-lint checks
 make test  # go test -race -failfast ./...
 make cover # tests with coverage (coverage.out)
 make check # every prek hook (check-tidy + lint + test included)
+make test-min-go # make test with the oldest Go version that go.mod allows
 ```
 
 Notes:
@@ -91,7 +92,7 @@ Important guardrails:
 
 GitHub Actions workflows:
 
-- `.github/workflows/pr-check.yml`: `make check` on pull requests
+- `.github/workflows/pr-check.yml`: `make check` and `make test-min-go` on pull requests
 - `.github/workflows/coverage.yml`: `make cover` and Codecov upload on pull requests, `main` and `v*` tags (needs the `CODECOV_TOKEN` secret)
 - `.github/workflows/codeql.yml`: CodeQL analysis for Go and the workflow files
 - `.github/workflows/verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`

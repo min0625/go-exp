@@ -54,4 +54,6 @@ make test   # go test -race -failfast ./...
 make lint   # run golangci-lint on files changed since HEAD
 make cover  # tests with a coverage report
 make check  # every prek hook (check-tidy + lint + test included)
+
+make test-min-go  # make test with the oldest supported Go version
 ```
