@@ -7,7 +7,7 @@ go-exp is a small, experimental collection of generic helpers for Go.
 - Root package: `goexp` (documentation-only package declaration in `doc.go`)
 - Subpackages:
   - `errorx`: error helpers
-  - `iterx`: iterator helpers (`iter.Seq`)
+  - `iterx`: iterator helpers (`iter.Seq`, `iter.Seq2`)
   - `ptr`: pointer helpers
   - `slicex`: slice helpers, composes `iterx`
   - `slogx`: `log/slog` helpers
@@ -21,7 +21,7 @@ Design principles from the repository:
 
 ## Environment and Setup
 
-- Minimum Go version: see the `go` directive in `go.mod`
+- Minimum Go version: see the `go` directive in `go.mod`. Raise it only when the code needs a newer Go, because users must follow; it does not track the toolchain. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
 - Tool versions (Go toolchain, golangci-lint, gitleaks, prek) are pinned in `mise.toml`; run `mise install`
 - `mise.lock` holds the checksums. To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades are manual.
 - `min_version` in `mise.toml` is the oldest mise release that reads the format of `mise.lock`; older releases install tools without checking the checksums. Raise it when `mise lock --upgrade` moves the file to a newer format.
@@ -70,6 +70,7 @@ go test -race -failfast ./...
 Current test layout:
 
 - Every subpackage has example tests in `example_*_test.go`, in the external `<pkg>_test` package.
+- Edge cases (nil and empty input, early stop, panics) go in `*_test.go` next to the file they test, in the same external package.
 - The root package is documentation only and has no tests.
 
 When changing behavior, add or update tests in the affected package.

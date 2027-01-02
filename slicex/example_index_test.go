@@ -37,3 +37,11 @@ func ExampleLastOr() {
 	// 30
 	// -1
 }
+
+func ExampleFirst() {
+	input := []int{10, 20, 30}
+	fmt.Println(slicex.First(input))
+
+	// Output:
+	// 10
+}

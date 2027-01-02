@@ -2,11 +2,13 @@
 package ptr
 
 // New returns a pointer to the given value.
+//
+// With Go 1.26 or newer, prefer the equivalent new(v).
 func New[T any](v T) *T {
 	return &v
 }
 
-// Value returns the value pointed to by p.
+// Value returns the value pointed to by p, or the zero value of T if p is nil.
 func Value[T any](p *T) T {
 	if p == nil {
 		return zero[T]()
@@ -24,7 +26,7 @@ func ValueOr[T any](p *T, defaultValue T) T {
 	return *p
 }
 
-// Clone creates a shallow copy of the value pointed to by p.
+// Clone returns a pointer to a shallow copy of the value pointed to by p, or nil if p is nil.
 func Clone[T any](p *T) *T {
 	if p == nil {
 		return nil

@@ -13,3 +13,12 @@ func ExamplePickOne() {
 	// Output:
 	// only
 }
+
+func ExamplePickOneOr() {
+	fmt.Println(util.PickOneOr([]string{"only"}, "none"))
+	fmt.Println(util.PickOneOr(nil, "none"))
+
+	// Output:
+	// only
+	// none
+}
