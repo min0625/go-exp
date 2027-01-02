@@ -1,4 +1,4 @@
-# AGENTS.md
+# Agent Guidelines
 
 ## Project Overview
 
@@ -22,8 +22,9 @@ Design principles from the repository:
 ## Environment and Setup
 
 - Minimum Go version: see the `go` directive in `go.mod`. Raise it only when the code needs a newer Go, because users must follow; it does not track the toolchain. It is older than the toolchain in `mise.toml`, so code that uses a newer standard library API passes `make test` but fails `make test-min-go`.
-- Tool versions (Go toolchain, golangci-lint, prek) are pinned in `mise.toml`; run `mise install`
+- Tool versions (Go toolchain, golangci-lint, gitleaks, prek) are pinned in `mise.toml`; run `mise install`
 - `mise.lock` holds the checksums. To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades are manual.
+- `min_version` in `mise.toml` is the oldest mise release that reads the format of `mise.lock`; older releases install tools without checking the checksums. Raise it when `mise lock --upgrade` moves the file to a newer format.
 - Module path: `github.com/min0625/go-exp`
 
 ## Development Workflow
@@ -33,9 +34,9 @@ Use Makefile targets as the canonical workflow:
 ```bash
 make lint  # run golangci-lint checks
 make test  # go test -race -failfast ./...
+make test-min-go # make test with the minimum Go version, read from go.mod
 make cover # tests with coverage (coverage.out)
-make check # every prek hook (check-tidy + lint + test included)
-make test-min-go # make test with the oldest Go version that go.mod allows
+make check # every prek hook (check-tidy + lint + test + test-min-go included)
 ```
 
 Notes:
@@ -45,11 +46,12 @@ Notes:
 
 ### Git Hooks
 
-[prek](https://prek.j178.dev/) runs the hooks in `.pre-commit-config.yaml`, including `lint` and `test`, on every commit.
+[prek](https://prek.j178.dev/) runs the hooks in `.pre-commit-config.yaml`, including `lint`, `test` and `test-min-go`, on every commit.
 
-- Install them with `prek install --allow-missing-config` (the devcontainer does this).
+- Install them with `prek install --allow-missing-config` (the devcontainer does this); prefix it with `mise exec --` if mise is not activated in your shell.
+- Commits also need `go`, `golangci-lint` and `gitleaks` on `PATH`, from mise or your own install.
 - A hook must never call `make check`, because that runs prek again.
-- Do not edit files until a commit finishes: prek takes unstaged edits out of the working tree while hooks run.
+- Do not edit files until a commit finishes: prek takes unstaged edits out of the working tree while the hooks run, and an edit saved in that time can be lost for good. If a commit was killed and unstaged edits are missing, restore them with `git apply ~/.cache/prek/patches/<file>.patch`.
 
 ## Testing Instructions
 
@@ -92,16 +94,18 @@ Important guardrails:
 
 GitHub Actions workflows:
 
-- `.github/workflows/pr-check.yml`: `make check` and `make test-min-go` on pull requests
+- `.github/workflows/check.yml`: `make check` on pull requests and `main` (the `main` run fills the Go cache that pull requests read)
 - `.github/workflows/coverage.yml`: `make cover` and Codecov upload on pull requests, `main` and `v*` tags (needs the `CODECOV_TOKEN` secret)
 - `.github/workflows/codeql.yml`: CodeQL analysis for Go and the workflow files
 - `.github/workflows/verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`
 
-After changing any `uses:`, run `gh actions-lock` (install it once with `gh extension install github/gh-actions-lock`) and commit `.github/workflows/actions.lock`; never edit that file by hand.
+After changing any `uses:`, or adding or renaming a workflow, run `gh actions-lock` and commit `.github/workflows/actions.lock`; never edit that file by hand. It needs `gh auth login`. The dev container installs it; elsewhere, run `gh extension install github/gh-actions-lock` once.
 
-Dependabot (`.github/dependabot.yml`) opens monthly pull requests for action updates and updates `actions.lock` in the same pull request.
+Dependabot (`.github/dependabot.yml`) opens monthly pull requests for action updates: one for all minor and patch updates, and one for each major update. Each also updates `actions.lock`.
 
-It also updates the devcontainer features (with `devcontainer-lock.json`) and hook revisions in `.pre-commit-config.yaml`. Pin each remote hook to a commit SHA with a `# frozen: <tag>` comment, because tags can be moved; `prek update` writes both (`update.freeze` is set).
+It also updates the devcontainer features (with `devcontainer-lock.json`).
+
+Install the tools that hooks need with mise, so that CI caches them. CI does not cache remote hook repositories.
 
 Before opening or updating a PR, run the same check as CI, even if the git hooks passed. The hooks lint only the files changed in each commit; CI lints every file changed in the PR.
 

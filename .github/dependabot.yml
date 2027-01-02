@@ -4,10 +4,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
-  - package-ecosystem: pre-commit
-    directory: /
-    schedule:
-      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: devcontainers
     directory: /
     schedule:

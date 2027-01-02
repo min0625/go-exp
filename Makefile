@@ -14,10 +14,10 @@ lint:
 test:
 	go test -race -failfast ./...
 
-# Tests with the oldest Go version that go.mod allows. Go downloads it if needed.
+# Use the minimum Go version from go.mod. GOWORK=off: go.work can ask for a newer one.
 .PHONY: test-min-go
 test-min-go:
-	GOTOOLCHAIN=go$$(awk '$$1 == "go" { print $$2 }' go.mod) $(MAKE) test
+	GOWORK=off GOTOOLCHAIN=go$(shell GOWORK=off go list -m -f '{{.GoVersion}}') $(MAKE) --no-print-directory test
 
 .PHONY: cover
 cover:
