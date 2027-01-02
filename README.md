@@ -53,5 +53,7 @@ Requires Go 1.25 or newer.
 make test   # go test -race -failfast ./...
 make lint   # run golangci-lint on files changed since HEAD
 make cover  # tests with a coverage report
-make check  # every prek hook (check-tidy + lint + test included)
+make check  # every prek hook (check-tidy + lint + test + test-min-go included)
+
+make test-min-go  # make test with the minimum Go version, read from go.mod
 ```
