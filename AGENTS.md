@@ -103,8 +103,6 @@ After changing any `uses:`, or adding or renaming a workflow, run `gh actions-lo
 
 Dependabot (`.github/dependabot.yml`) opens monthly pull requests for action updates: one for all minor and patch updates, and one for each major update. Each also updates `actions.lock`.
 
-It also updates the devcontainer features (with `devcontainer-lock.json`).
-
 Install the tools that hooks need with mise, so that CI caches them. CI does not cache remote hook repositories.
 
 Before opening or updating a PR, run the same check as CI, even if the git hooks passed. The hooks lint only the files changed in each commit; CI lints every file changed in the PR.
